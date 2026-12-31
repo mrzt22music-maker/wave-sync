@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#06050d" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Wave Sync — encrypted, real-time synchronized listening rooms. One wave, every device."
+    />
+    <title>Wave Sync — One wave. Every device.</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff3d9a'/%3E%3Cstop offset='.5' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%2335e0ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%230b0818'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Cpath d='M14 32c5-10 9-10 14 0s9 10 14 0 7-8 9-4' fill='none' stroke='url(%23g)' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="./assets/index-TOevRWcw.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CuzqiPEE.css">
+  </head>
+  <body>
+    <!-- Ambient background: layered aurora glows + grain -->
+    <div class="ambient" aria-hidden="true">
+      <div class="aurora aurora--magenta"></div>
+      <div class="aurora aurora--violet"></div>
+      <div class="aurora aurora--cyan"></div>
+      <div class="aurora aurora--orange"></div>
+      <div class="ambient__grain"></div>
+    </div>
+
+    <!-- Hidden shared audio element. No crossOrigin attribute on purpose:
+         playback must work with arbitrary non-CORS MP3/stream URLs. -->
+    <audio id="audio" preload="metadata" playsinline></audio>
+
+    <!-- ============================== ONBOARDING ============================== -->
+    <main id="onboarding-view" class="onboarding">
+      <header class="onboarding-top">
+        <a class="brand" href="./" aria-label="Wave Sync home">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <defs>
+                <linearGradient id="brandGrad" x1="4" y1="6" x2="36" y2="34" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="#ff3d9a" />
+                  <stop offset=".5" stop-color="#7c5cff" />
+                  <stop offset="1" stop-color="#35e0ff" />
+                </linearGradient>
+              </defs>
+              <rect x="1" y="1" width="38" height="38" rx="12" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.12)" />
+              <circle cx="20" cy="20" r="10.5" stroke="url(#brandGrad)" stroke-width="2.2" opacity=".85" />
+              <path d="M8.5 21.5c3-5.5 5.5-5.5 8.5 0s5.5 5.5 8.5 0 4.5-4.5 6-1.5" stroke="url(#brandGrad)" stroke-width="2.6" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="brand__name">Wave Sync</span>
+        </a>
+        <span class="top-hint">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+          E2E encrypted · free · no account
+        </span>
+      </header>
+
+      <div class="hero">
+        <!-- Copy -->
+        <section class="hero__copy" aria-labelledby="hero-title">
+          <p class="eyebrow"><span class="eyebrow__dot"></span> Synchronized listening rooms</p>
+          <h1 id="hero-title" class="hero__title">One wave.<br /><span class="grad-text">Every device.</span></h1>
+          <p class="hero__lede">
+            Spin up a private room, drop in a track and press play. Everyone hears the same beat at the same
+            moment — end-to-end encrypted, straight from the browser.
+          </p>
+        </section>
+
+        <!-- Visual -->
+        <section class="hero__visual" aria-hidden="true">
+          <div class="orb-wrap orb-wrap--hero">
+            <div class="orb-halo"></div>
+            <div class="orb-aura"></div>
+            <div class="orb-stage" id="onboarding-orb">
+              <canvas id="onboarding-canvas" class="orb-canvas"></canvas>
+              <div class="orb-mark">
+                <svg viewBox="0 0 64 40" fill="none">
+                  <path d="M4 22c6-12 11-12 17 0s11 12 17 0 9-9 14-3" stroke="url(#heroWaveGrad)" stroke-width="4.5" stroke-linecap="round" />
+                  <defs>
+                    <linearGradient id="heroWaveGrad" x1="4" y1="16" x2="52" y2="26" gradientUnits="userSpaceOnUse">
+                      <stop offset="0" stop-color="#ff3d9a" />
+                      <stop offset=".5" stop-color="#a78bfa" />
+                      <stop offset="1" stop-color="#35e0ff" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="float-chip float-chip--a glass">
+            <span class="float-chip__dot float-chip__dot--cyan"></span> AES-256-GCM
+          </div>
+          <div class="float-chip float-chip--b glass">
+            <span class="float-chip__dot float-chip__dot--magenta"></span> Sync in real time
+          </div>
+          <div class="float-chip float-chip--c glass">
+            <span class="float-chip__dot float-chip__dot--orange"></span> No account needed
+          </div>
+        </section>
+
+        <!-- Auth card -->
+        <form id="auth-form" class="auth-card glass" novalidate autocomplete="off">
+          <div class="auth-card__head">
+            <h2 id="auth-title">Start a wave</h2>
+            <p id="auth-sub">Create a new room or join one with a code and password.</p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="nickname-input">
+              Nickname <span class="field__opt">optional</span>
+            </label>
+            <div class="input-wrap">
+              <span class="input-wrap__icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" /><path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5" /></svg>
+              </span>
+              <input
+                id="nickname-input"
+                data-testid="nickname-input"
+                class="input"
+                type="text"
+                name="nickname"
+                maxlength="24"
+                placeholder="Guest"
+                autocomplete="nickname"
+              />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="room-id-input">Room code</label>
+            <div class="input-wrap">
+              <span class="input-wrap__icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M9 4 7.5 20M16.5 4 15 20M4.5 9h16M3.5 15h16" /></svg>
+              </span>
+              <input
+                id="room-id-input"
+                data-testid="room-id-input"
+                class="input input--code"
+                type="text"
+                name="room"
+                maxlength="32"
+                placeholder="WAVE-XXXX-XXXX"
+                autocapitalize="characters"
+                autocomplete="off"
+                autocorrect="off"
+                spellcheck="false"
+                aria-describedby="room-hint room-error"
+              />
+            </div>
+            <p id="room-hint" class="field__hint">Leave empty on “Create” and we’ll generate a fresh code.</p>
+            <p id="room-error" class="field__error" role="alert" hidden></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="password-input">Room password</label>
+            <div class="input-wrap">
+              <span class="input-wrap__icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+              </span>
+              <input
+                id="password-input"
+                data-testid="password-input"
+                class="input input--password"
+                type="password"
+                name="password"
+                minlength="4"
+                maxlength="128"
+                placeholder="At least 4 characters"
+                autocomplete="new-password"
+                aria-describedby="password-hint password-error"
+              />
+              <button
+                type="button"
+                id="password-toggle"
+                class="input-wrap__btn"
+                aria-label="Show password"
+                aria-pressed="false"
+                title="Show password"
+              >
+                <svg class="icon icon--eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="2.8" /></svg>
+                <svg class="icon icon--eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6c.5-.1.9-.2 1.4-.2 6 0 9.5 6.2 9.5 6.2a17 17 0 0 1-2.6 3.3M6.4 6.9A16.8 16.8 0 0 0 2.5 12S6 18.2 12 18.2c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2" /></svg>
+              </button>
+            </div>
+            <p id="password-hint" class="field__hint">Never stored or sent — it only unlocks the room key on your device.</p>
+            <p id="password-error" class="field__error" role="alert" hidden></p>
+          </div>
+
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+
+          <div class="auth-actions">
+            <button type="button" id="create-room-btn" data-testid="create-room-btn" class="btn btn--secondary">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.8 4.6 4.7 1.9-4.7 1.9L12 16.5l-1.8-4.6L5.5 10l4.7-1.9L12 3.5Z" /><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z" /></svg>
+              <span class="btn__label">Create room</span>
+              <span class="btn__spinner" aria-hidden="true"></span>
+            </button>
+            <button type="submit" id="join-room-btn" data-testid="join-room-btn" class="btn btn--primary">
+              <span class="btn__label">Join room</span>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              <span class="btn__spinner" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <details class="how">
+            <summary>
+              <span class="how__icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.6v.2" /></svg>
+              </span>
+              How it works
+              <svg class="icon how__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </summary>
+            <ol class="how__list">
+              <li><strong>Create or join.</strong> A room code names the channel; your password derives an AES-256-GCM key locally.</li>
+              <li><strong>Add a track.</strong> Paste a direct audio URL, or start with the bundled demo. Everyone in the room sees the queue.</li>
+              <li><strong>Press play.</strong> Play, pause, seek and skips sync across devices in milliseconds — the relay only ever sees ciphertext.</li>
+            </ol>
+          </details>
+        </form>
+      </div>
+
+      <footer class="onboarding-foot">
+        <span>No sign-up. No tracking. Passwords never leave this tab.</span>
+        <span class="onboarding-foot__keys"><kbd>Enter</kbd> joins · <kbd>Space</kbd> plays in a room</span>
+      </footer>
+    </main>
+
+    <!-- ================================ ROOM ================================ -->
+    <main id="room-view" class="room" data-testid="room-view" hidden>
+      <header class="topbar glass">
+        <a class="brand brand--sm" href="./" id="room-brand" aria-label="Wave Sync">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <defs>
+                <linearGradient id="brandGradSm" x1="4" y1="6" x2="36" y2="34" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="#ff3d9a" />
+                  <stop offset=".5" stop-color="#7c5cff" />
+                  <stop offset="1" stop-color="#35e0ff" />
+                </linearGradient>
+              </defs>
+              <rect x="1" y="1" width="38" height="38" rx="12" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.12)" />
+              <circle cx="20" cy="20" r="10.5" stroke="url(#brandGradSm)" stroke-width="2.2" opacity=".85" />
+              <path d="M8.5 21.5c3-5.5 5.5-5.5 8.5 0s5.5 5.5 8.5 0 4.5-4.5 6-1.5" stroke="url(#brandGradSm)" stroke-width="2.6" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="brand__name">Wave Sync</span>
+        </a>
+
+        <button
+          type="button"
+          id="copy-invite-btn"
+          class="room-chip"
+          data-testid="copy-invite-btn"
+          title="Copy invite link"
+          aria-label="Copy invite link for this room"
+        >
+          <span class="room-chip__label">Room</span>
+          <code id="room-code" data-testid="room-code">WAVE-0000-0000</code>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>
+        </button>
+
+        <div class="topbar__meta">
+          <div class="presence" id="presence" aria-label="People in this room">
+            <div class="peers" id="peers-list"></div>
+            <span class="presence__count"><span id="peer-count" data-testid="peer-count">1</span> online</span>
+          </div>
+          <span class="status-pill" id="status-pill" data-testid="status-pill" data-status="connecting" role="status">
+            <span class="status-pill__dot" aria-hidden="true"></span>
+            <span class="status-pill__label" id="status-label">Connecting…</span>
+          </span>
+        </div>
+
+        <div class="topbar__actions">
+          <button
+            type="button"
+            id="queue-toggle-btn"
+            data-testid="queue-toggle-btn"
+            class="icon-btn queue-toggle"
+            aria-label="Toggle queue"
+            aria-controls="queue-panel"
+            aria-expanded="true"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h11M4 12h11M4 17.5h7" /><path d="M17.5 13.5v-6l4-1v7.2" /><circle cx="16" cy="15.5" r="1.9" /><circle cx="20" cy="13.7" r="1.6" /></svg>
+            <span class="badge" id="queue-badge" aria-hidden="true">0</span>
+          </button>
+          <button type="button" id="leave-btn" data-testid="leave-btn" class="btn btn--ghost btn--sm leave-btn">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H10M9 12h11M15.5 7.5 20 12l-4.5 4.5" /></svg>
+            <span>Leave</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="room__body">
+        <!-- Center stage -->
+        <section class="stage" id="stage" aria-label="Now playing">
+          <div class="now">
+            <p class="eyebrow eyebrow--now">
+              <span class="now__bars" id="now-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span id="now-eyebrow">Nothing playing yet</span>
+            </p>
+            <h2 class="now__title" id="track-title" data-testid="track-title">Nothing playing yet</h2>
+            <p class="now__artist" id="track-artist" data-testid="track-artist">Add a track to start the wave</p>
+          </div>
+
+          <div class="orb-wrap orb-wrap--room">
+            <div class="orb-aura"></div>
+            <div class="orb-halo"></div>
+            <div class="orb-stage" id="room-orb" data-playing="false">
+              <canvas id="room-canvas" class="orb-canvas" role="img" aria-label="Circular audio visualizer"></canvas>
+              <div class="orb-center" id="orb-center" data-playing="false" aria-hidden="true">
+                <svg class="orb-center__play" viewBox="0 0 24 24"><path d="M8.5 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5a1 1 0 0 0-1.5.86Z" transform="translate(-2 0)" /></svg>
+                <div class="orb-eq" id="orb-eq"><span></span><span></span><span></span><span></span><span></span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Player dock -->
+          <div class="dock glass">
+            <div class="empty-cta" id="empty-cta">
+              <div class="empty-cta__copy">
+                <strong>The room is quiet</strong>
+                <span>Add a track, or start with the demo to hear the wave.</span>
+              </div>
+              <div class="empty-cta__actions">
+                <button type="button" class="btn btn--primary btn--sm js-open-add" id="empty-add-btn">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                  Add a track
+                </button>
+                <button type="button" class="btn btn--ghost btn--sm" id="hero-demo-btn" data-testid="demo-track-btn">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" /></svg>
+                  Try demo track
+                </button>
+              </div>
+            </div>
+
+            <div class="progress-row">
+              <span class="time" id="time-current" aria-label="Current time">0:00</span>
+              <input
+                type="range"
+                id="seek-slider"
+                data-testid="seek-slider"
+                class="slider slider--seek"
+                min="0"
+                max="100"
+                step="0.1"
+                value="0"
+                aria-label="Seek"
+                disabled
+              />
+              <span class="time time--duration" id="time-duration" aria-label="Duration">0:00</span>
+            </div>
+
+            <div class="controls-row">
+              <div class="transport" role="group" aria-label="Playback controls">
+                <button type="button" id="prev-btn" data-testid="prev-btn" class="icon-btn icon-btn--lg" aria-label="Previous track" disabled>
+                  <svg class="icon icon--fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.5a1 1 0 0 1 2 0v13a1 1 0 0 1-2 0v-13Zm11.6.06a1 1 0 0 1 .4.8v11.28a1 1 0 0 1-1.53.85l-8.8-5.64a1 1 0 0 1 0-1.7l8.8-5.64a1 1 0 0 1 1.13.05Z" /></svg>
+                </button>
+                <button type="button" id="play-pause-btn" data-testid="play-pause-btn" class="play-btn" aria-label="Play" disabled>
+                  <svg class="icon icon--play icon--fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.2a1.2 1.2 0 0 1 1.8-1.03l11.2 6.8a1.2 1.2 0 0 1 0 2.06l-11.2 6.8A1.2 1.2 0 0 1 7.5 18.8V5.2Z" /></svg>
+                  <svg class="icon icon--pause icon--fill" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="4.5" width="4.2" height="15" rx="1.5" /><rect x="13.3" y="4.5" width="4.2" height="15" rx="1.5" /></svg>
+                  <span class="play-btn__spinner" aria-hidden="true"></span>
+                </button>
+                <button type="button" id="next-btn" data-testid="next-btn" class="icon-btn icon-btn--lg" aria-label="Next track" disabled>
+                  <svg class="icon icon--fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5.5a1 1 0 0 0-2 0v13a1 1 0 0 0 2 0v-13ZM6.4 5.56a1 1 0 0 0-.4.8v11.28a1 1 0 0 0 1.53.85l8.8-5.64a1 1 0 0 0 0-1.7l-8.8-5.64a1 1 0 0 0-1.13.05Z" /></svg>
+                </button>
+              </div>
+
+              <div class="volume" role="group" aria-label="Volume">
+                <button type="button" id="mute-btn" class="icon-btn" aria-label="Mute" aria-pressed="false">
+                  <svg class="icon icon--vol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3l4.2-3.6a.8.8 0 0 1 1.3.62v11a.8.8 0 0 1-1.3.62L7 14.5H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z" /><path d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.5a8 8 0 0 1 0 11" /></svg>
+                  <svg class="icon icon--vol-mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3l4.2-3.6a.8.8 0 0 1 1.3.62v11a.8.8 0 0 1-1.3.62L7 14.5H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z" /><path d="m16.5 9.5 5 5M21.5 9.5l-5 5" /></svg>
+                </button>
+                <input
+                  type="range"
+                  id="volume-slider"
+                  data-testid="volume-slider"
+                  class="slider slider--vol"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value="0.8"
+                  aria-label="Volume"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Queue panel -->
+        <aside class="queue-panel glass" id="queue-panel" aria-label="Queue">
+          <header class="queue-head">
+            <div class="queue-head__title">
+              <p class="eyebrow">Up next</p>
+              <h3>Queue <span class="queue-head__count" id="queue-count">(0)</span></h3>
+            </div>
+            <div class="queue-head__actions">
+              <button type="button" id="add-track-btn" data-testid="add-track-btn" class="btn btn--primary btn--sm">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                Add track
+              </button>
+              <button type="button" id="panel-demo-btn" class="btn btn--ghost btn--sm js-demo-track" title="Add the bundled demo track">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" /></svg>
+                Demo
+              </button>
+              <button type="button" id="queue-close-btn" class="icon-btn queue-close" aria-label="Close queue">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+              </button>
+            </div>
+          </header>
+
+          <div class="queue-list" id="queue-list" data-testid="queue-list" role="list" aria-label="Tracks in the queue"></div>
+
+          <footer class="queue-foot">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+            <span>Only people with the code and password can join this wave.</span>
+          </footer>
+        </aside>
+      </div>
+
+      <!-- Lives inside #room-view so the drawer (z 60) paints above it (z 55) within the room's stacking context. -->
+      <div class="queue-backdrop" id="queue-backdrop" hidden></div>
+    </main>
+
+    <!-- ============================ ADD TRACK MODAL ============================ -->
+    <div class="modal" id="track-modal" hidden>
+      <div class="modal__backdrop" data-close-modal></div>
+      <div class="modal__dialog glass" role="dialog" aria-modal="true" aria-labelledby="track-modal-title">
+        <header class="modal__head">
+          <div>
+            <p class="eyebrow">Queue</p>
+            <h2 id="track-modal-title">Add a track</h2>
+          </div>
+          <button type="button" class="icon-btn" data-close-modal aria-label="Close dialog">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </header>
+
+        <form id="track-form" novalidate>
+          <div class="field">
+            <label class="field__label" for="track-url-input">Audio URL <span class="field__req">required</span></label>
+            <div class="input-wrap">
+              <span class="input-wrap__icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>
+              </span>
+              <input
+                id="track-url-input"
+                data-testid="track-url-input"
+                class="input"
+                type="url"
+                inputmode="url"
+                placeholder="https://example.com/song.mp3"
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="track-url-hint track-url-error"
+                required
+              />
+            </div>
+            <p id="track-url-error" class="field__error" role="alert" hidden></p>
+            <p id="track-url-hint" class="field__hint">
+              Direct MP3/AAC/OGG/stream URL. Yandex Music integration is a placeholder (bring your own legal source).
+            </p>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label class="field__label" for="track-title-input">Title <span class="field__opt">optional</span></label>
+              <input
+                id="track-title-input"
+                data-testid="track-title-input"
+                class="input input--plain"
+                type="text"
+                maxlength="80"
+                placeholder="Neon Tide"
+                autocomplete="off"
+              />
+            </div>
+            <div class="field">
+              <label class="field__label" for="track-artist-input">Artist <span class="field__opt">optional</span></label>
+              <input
+                id="track-artist-input"
+                data-testid="track-artist-input"
+                class="input input--plain"
+                type="text"
+                maxlength="60"
+                placeholder="Unknown artist"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+          <div class="source-row">
+            <span class="source-chip" aria-disabled="true" title="Placeholder — not available yet">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 8v8M17 8v8M3.5 10.5v3M20.5 10.5v3" /></svg>
+              Yandex Music — coming soon
+            </span>
+            <span class="source-row__note">Placeholder only. Nothing is scraped or connected.</span>
+          </div>
+
+          <footer class="modal__foot">
+            <button type="button" class="btn btn--ghost" data-close-modal>Cancel</button>
+            <button type="submit" id="save-track-btn" data-testid="save-track-btn" class="btn btn--primary">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              Add to queue
+            </button>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+    <!-- ========================= BLOCKED AUTOPLAY OVERLAY ========================= -->
+    <div class="blocked" id="blocked-overlay" data-testid="blocked-overlay" role="dialog" aria-modal="true" aria-labelledby="blocked-title" hidden>
+      <div class="blocked__card glass">
+        <p class="eyebrow"><span class="eyebrow__dot"></span> Playback paused by your browser</p>
+        <h2 id="blocked-title">Tap to enable audio</h2>
+        <p>Your browser wants a tap before it plays sound. One click and the room picks up right where it is.</p>
+        <button type="button" id="blocked-resume-btn" data-testid="blocked-resume-btn" class="blocked__btn">
+          <svg class="icon icon--fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.2a1.2 1.2 0 0 1 1.8-1.03l11.2 6.8a1.2 1.2 0 0 1 0 2.06l-11.2 6.8A1.2 1.2 0 0 1 7.5 18.8V5.2Z" /></svg>
+          Tap to enable audio
+        </button>
+        <button type="button" class="blocked__dismiss" id="blocked-dismiss-btn">Pause instead</button>
+      </div>
+    </div>
+
+    <!-- ================================= TOASTS ================================= -->
+    <div class="toasts" id="toasts" data-testid="toast" role="region" aria-live="polite" aria-label="Notifications"></div>
+
+  </body>
+</html>
