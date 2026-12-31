@@ -14,10 +14,11 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, '.tmp', 'deploy-pages');
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
-function run(cmd, args, cwd, { inherit = false } = {}) {
+function run(cmd, args, cwd, { inherit = false, shell = false } = {}) {
   return execFileSync(cmd, args, {
     cwd,
     encoding: 'utf8',
+    shell,
     stdio: inherit ? 'inherit' : ['ignore', 'pipe', 'pipe'],
   });
 }
@@ -32,7 +33,7 @@ const userName = git(['config', 'user.name'], root).trim() || 'Wave Sync Deploy'
 const userEmail = git(['config', 'user.email'], root).trim() || 'deploy@users.noreply.github.com';
 
 console.log('Building dist/ ...');
-run(npm, ['run', 'build'], root, { inherit: true });
+run(npm, ['run', 'build'], root, { inherit: true, shell: process.platform === 'win32' });
 if (!existsSync(join(root, 'dist', 'index.html'))) {
   console.error('Build did not produce dist/index.html');
   process.exit(1);
